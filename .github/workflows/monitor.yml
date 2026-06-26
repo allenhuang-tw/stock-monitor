@@ -1,0 +1,25 @@
+name: Stock MA60 Monitor
+
+on:
+  schedule:
+    - cron: '0 22 * * 1-5'   # 22:00 UTC = 隔日 06:00 台灣時間，台美股均已收盤
+  workflow_dispatch:           # 手動觸發（測試用）
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - run: pip install -r requirements.txt
+
+      - run: python stock_monitor.py
+        env:
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_TO:   ${{ secrets.SMTP_TO }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
